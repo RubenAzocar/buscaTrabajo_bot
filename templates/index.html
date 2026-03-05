@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="header">
+    <h1>Dashboard</h1>
+    <form action="{{ url_for('run_search') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <button type="submit" class="btn btn-primary" {{ 'disabled' if bot_running }}>
+            <i class="fas {{ 'fa-spinner fa-spin' if bot_running else 'fa-search' }}"></i>
+            {{ 'Buscando...' if bot_running else 'Buscar Ofertas Ahora' }}
+        </button>
+    </form>
+</div>
+
+<div class="stats-grid">
+    <div class="card">
+        <div class="stat-label">Total Ofertas</div>
+        <div class="stat-value">{{ stats.total_jobs }}</div>
+        <i class="fas fa-database" style="color: var(--primary)"></i>
+    </div>
+    <div class="card">
+        <div class="stat-label">Pendientes</div>
+        <div class="stat-value">{{ stats.pending }}</div>
+        <i class="fas fa-clock" style="color: var(--warning)"></i>
+    </div>
+    <div class="card">
+        <div class="stat-label">Trabajos Remotos</div>
+        <div class="stat-value">{{ stats.remote_jobs }}</div>
+        <i class="fas fa-globe" style="color: var(--success)"></i>
+    </div>
+    <div class="card">
+        <div class="stat-label">Estado del Bot</div>
+        <div class="stat-value {{ 'status-active' if bot_running else 'status-idle' }}">
+            {{ 'En Ejecución' if bot_running else 'En Espera' }}
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted)">Próxima búsqueda: Programada</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 1.5rem">Bienvenido a JobBot IA</h2>
+    <p>Este panel te permite gestionar tus búsquedas de empleo de forma inteligente.</p>
+    <ul style="margin: 1rem 0 1rem 1.5rem">
+        <li>Búsqueda automática en portales especializados en <b>Entry-Level y Remoto</b>.</li>
+        <li>Herramienta de <b>IA para adaptar tu CV</b> a cada oferta específica.</li>
+        <li>Notificaciones automáticas vía Telegram.</li>
+    </ul>
+    <a href="{{ url_for('jobs') }}" class="btn btn-outline" style="margin-top: 1rem">Ver mis últimas ofertas</a>
+</div>
+{% endblock %}

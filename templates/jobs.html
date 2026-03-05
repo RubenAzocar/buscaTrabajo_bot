@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="header">
+    <h1>Últimas Ofertas Encontradas</h1>
+</div>
+
+{% if not jobs %}
+<div class="card" style="text-align: center; padding: 4rem;">
+    <i class="fas fa-search" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+    <h3>No hay ofertas registradas aún.</h3>
+    <p>Inicia una búsqueda desde el Dashboard.</p>
+</div>
+{% else %}
+    {% for job in jobs %}
+    <div class="job-card">
+        <div class="job-info">
+            <h3>{{ job.title }}</h3>
+            <div class="job-meta">
+                <span><i class="fas fa-building"></i> {{ job.company }}</span> •
+                <span><i class="fas fa-map-marker-alt"></i> {{ job.location }}</span> •
+                <span><i class="fas fa-calendar"></i> {{ job.date_found[:10] }}</span>
+                {% if job.remote %}
+                <span class="tag tag-remote">REMOTO</span>
+                {% endif %}
+                <span class="tag">{{ job.portal }}</span>
+            </div>
+        </div>
+        <div class="job-actions">
+            <a href="{{ url_for('adapt_cv_page', job_db_id=job.id) }}" class="btn btn-outline" title="Adaptar CV con IA">
+                <i class="fas fa-magic"></i> Adaptar CV
+            </a>
+            <a href="{{ job.url }}" target="_blank" class="btn btn-primary">
+                <i class="fas fa-external-link-alt"></i> Postular
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="header">
+    <h1>Adaptación de CV con IA</h1>
+    <a href="{{ url_for('jobs') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Volver</a>
+</div>
+
+<div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--primary);">
+    <h3 style="color: var(--primary)">{{ job.title }}</h3>
+    <p><strong>Empresa:</strong> {{ job.company }} | <strong>Portal:</strong> {{ job.portal }}</p>
+</div>
+
+<div class="adapt-container">
+    <div class="card">
+        <h3>Tu CV Base</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Puedes editar este texto antes de procesar.</p>
+        <textarea id="cv_text">{{ cv_base }}</textarea>
+
+        <h3 style="margin-top: 1.5rem">Descripción de la Oferta</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Pega aquí la descripción completa del trabajo si no está disponible.</p>
+        <textarea id="job_desc" style="height: 200px;">{{ job.description if job.description else "Pega aquí la descripción del trabajo para un mejor análisis..." }}</textarea>
+
+        <button id="adapt_btn" class="btn btn-primary" style="margin-top: 1.5rem; width: 100%; justify-content: center;">
+            <i class="fas fa-magic"></i> GENERAR CV OPTIMIZADO PARA IA/ATS
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Resultado de la IA</h3>
+        <div id="loading" style="display: none; text-align: center; padding: 3rem;">
+            <i class="fas fa-spinner fa-spin fa-3x" style="color: var(--accent)"></i>
+            <p style="margin-top: 1rem">Analizando keywords y adaptando currículum...</p>
+        </div>
+        <div id="result" class="result-box">
+            El resultado aparecerá aquí. La IA buscará las palabras clave necesarias para pasar los filtros ATS.
+        </div>
+        <button id="copy_btn" class="btn btn-outline" style="margin-top: 1rem; width: 100%; display: none;">
+            <i class="fas fa-copy"></i> Copiar resultado
+        </button>
+    </div>
+</div>
+
+<script>
+    document.getElementById('adapt_btn').addEventListener('click', async () => {
+        const cvText = document.getElementById('cv_text').value;
+        const jobDesc = document.getElementById('job_desc').value;
+        const resultDiv = document.getElementById('result');
+        const loadingDiv = document.getElementById('loading');
+        const copyBtn = document.getElementById('copy_btn');
+
+        if (!cvText || !jobDesc) {
+            alert('Por favor completa ambos campos.');
+            return;
+        }
+
+        resultDiv.style.display = 'none';
+        loadingDiv.style.display = 'block';
+        copyBtn.style.display = 'none';
+
+        try {
+            const response = await fetch('/api/adapt-cv', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ cv_text: cvText, job_description: jobDesc })
+            });
+            const data = await response.json();
+
+            if (data.result) {
+                // Formatear un poco el markdown simple (reemplazar saltos de línea)
+                resultDiv.innerText = data.result;
+            } else {
+                resultDiv.innerText = "Error: " + (data.error || "No se pudo procesar.");
+            }
+        } catch (e) {
+            resultDiv.innerText = "Error de conexión.";
+        } finally {
+            loadingDiv.style.display = 'none';
+            resultDiv.style.display = 'block';
+            copyBtn.style.display = 'block';
+        }
+    });
+
+    document.getElementById('copy_btn').addEventListener('click', () => {
+        const text = document.getElementById('result').innerText;
+        navigator.clipboard.writeText(text);
+        alert('Copiado al portapapeles');
+    });
+</script>
+{% endblock %}

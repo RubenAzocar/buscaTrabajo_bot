@@ -51,7 +51,19 @@ Render borra los archivos nuevos cada vez que reinicia el servidor. Para evitar 
 
 ## 🔍 Cómo verificar que funciona
 Una vez que el despliegue termine (Estado: "Live"):
-1. Haz clic en el link que te da Render (ej: `https://job-bot-xyz.onrender.com`).
-2. Deberías ver tu panel **Premium Dark Mode**.
-3. Ve a **Ajustes** y verifica que no haya errores de API.
-4. El bot comenzará a buscar ofertas automáticamente según el intervalo configurado.
+1.  Haz clic en el link que te da Render (ej: `https://job-bot-xyz.onrender.com`).
+2.  Deberías ver tu panel **Premium Dark Mode**.
+3.  Ve a **Ajustes** y haz clic en **"Enviar Mensaje de Prueba"** para confirmar que Telegram está bien configurado.
+4.  El bot ahora se inicia **automáticamente** en segundo plano al arrancar la app. No necesitas darle al botón de buscar manualmente a menos que quieras una búsqueda extra inmediata.
+
+---
+
+## ⚡ Limitaciones de Render Free Tier (IMPORTANTE)
+Si usas el plan **Gratuito** de Render, ten en cuenta lo siguiente:
+1.  **Suspensión por Inactividad:** Render "duerme" tu app si no recibe visitas en 15 minutos. Esto hace que el bot deje de buscar ofertas en segundo plano.
+2.  **Arranque Lento:** Cuando la app está dormida, la primera visita puede tardar +1 minuto en cargar mientras la instancia "despierta".
+3.  **Cómo mantenerla viva (Opcional):** Para que el bot busque 24/7, puedes usar un servicio gratuito como [Cron-job.org](https://cron-job.org/) o [UptimeRobot](https://uptimerobot.com/) para que "pingue" la URL de tu app cada 10-14 minutos.
+
+## 🛠️ Notas de Mantenimiento
+*   **Base de Datos:** Si configuraste el **Disk** correctamente, tus empleos no se borrarán nunca.
+*   **Logs:** Puedes ver qué está haciendo el bot en tiempo real en la pestaña **"Logs"** del panel de Render.

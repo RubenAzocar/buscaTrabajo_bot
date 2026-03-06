@@ -92,7 +92,7 @@ REQUEST_TIMEOUT = 30
 DELAY_BETWEEN_REQUESTS = 2  # segundos
 
 # Configuración de base de datos
-DATABASE_PATH = "jobs.db"
+DATABASE_PATH = os.getenv("DATABASE_PATH", "jobs.db")
 
 # Configuración de ejecución
 CHECK_INTERVAL_MINUTES = 60  # Revisar cada 60 minutos

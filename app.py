@@ -147,5 +147,30 @@ def api_adapt_cv():
     result = ai.adapt_cv(cv_text, job_desc)
     return jsonify({"result": result})
 
+@app.route("/api/test-telegram", methods=["POST"])
+def api_test_telegram():
+    success = bot.telegram.send_message("✅ ¡Prueba de conexión exitosa! El Bot de Empleos está listo para enviarte notificaciones.")
+    if success:
+        return jsonify({"success": True})
+    else:
+        return jsonify({"error": "No se pudo enviar el mensaje. Revisa tu Token y Chat ID."}), 400
+
+def start_automatic_monitoring():
+    """Inicia el bot en modo monitoreo en un hilo separado"""
+    # Usamos un pequeño retraso para asegurar que el servidor web ya esté listo
+    def delayed_start():
+        import time
+        time.sleep(10)
+        bot.start_monitoring()
+
+    thread = threading.Thread(target=delayed_start, daemon=True)
+    thread.start()
+    print("🚀 Bot de monitoreo automático programado para iniciar en 10s.")
+
+# Iniciar monitoreo automático
+if os.environ.get('WERKZEUG_RUN_MAIN') == 'true' or not app.debug:
+    # Solo iniciar si no estamos en el reloader de debug o si no es modo debug
+    start_automatic_monitoring()
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=config.FLASK_PORT, debug=config.FLASK_DEBUG)

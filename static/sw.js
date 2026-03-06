@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jobbot-v1';
+const CACHE_NAME = 'jobbot-v2';
 const ASSETS = [
   '/',
   '/static/icon.png',
